@@ -4,6 +4,16 @@ import torch
 import math
 import os
 
+def construct_checkpoint_path(args, ensure_unused_path=True):
+    koleoweightstr = str(args.koleo).replace(".", "-")
+    model_path = os.path.join(args.modelpath, f"{args.loss}_{args.projmode}_outdim{args.outdim}_pretrain_koleo{koleoweightstr}_epochs{args.epochs}_lr{args.lr}_trial")
+    trialnum = 1
+    if ensure_unused_path:
+        for trialnum in range(1, 100):
+            if not os.path.isfile(f"{model_path}{trialnum}_last.pth"):
+                break
+    return f"{model_path}{trialnum}"
+
 def cosine_lr_scheduler(optimizer, epoch, args):
     """Decay the learning rate based on schedule"""
     lr = args.lr
@@ -124,15 +134,10 @@ def train(encoder, projector, train_loader, val_dataset, train_transform, val_tr
         if args.savefreq:   
             if (epoch+1) % args.savefreq == 0:
                 os.makedirs(args.modelpath, exist_ok=True) 
-                best_model_path = os.path.join(args.modelpath, args.model + '_' + args.loss + '_pretrain_' + args.pretrainds + '_epochs' + str(args.epochs) + '_lr' + str(args.lr) + '_trial1.pth')
-                if os.path.isfile(best_model_path):
-                    i = 1
-                    while os.path.isfile(best_model_path):
-                        i += 1
-                        best_model_path = best_model_path[:-5] + str(i) + '.pth'
+                best_model_path = construct_checkpoint_path(args)
                 strg = 'epochs' + str(args.epochs)
                 newstrg = 'epoch' + str(epoch+1)
-                freq_model_path = best_model_path.replace(strg, newstrg)
+                freq_model_path = best_model_path.replace(strg, newstrg) + ".pth"
 
                 if args.loss == 'ce':
                     torch.save({'encoder': best_state_dict_encoder, 'classifier': best_state_dict_projector}, freq_model_path)

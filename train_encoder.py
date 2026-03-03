@@ -4,7 +4,7 @@ from losses import SupConLoss, ProtoCLRLoss
 from torch.utils.data import DataLoader
 from torchaudio import transforms as T
 from dataset import PTDataset
-from train_utils import train
+from train_utils import train, construct_checkpoint_path
 from args import args
 import torch.nn as nn
 from cvt import cvt13
@@ -73,14 +73,7 @@ if args.loss == 'ce':
     # Saving CKPT
     if args.save:   
         os.makedirs(args.modelpath, exist_ok=True) 
-        best_model_path = os.path.join(args.modelpath, args.loss + '_pretrain_' + '_epochs' + str(args.epochs) + '_lr' + str(args.lr) + '_trial1.pth')
-        if os.path.isfile(best_model_path):
-            i = 1
-            while os.path.isfile(best_model_path):
-                i += 1
-                best_model_path = best_model_path[:-5] + str(i) + '.pth'
-
-        best_model_path = best_model_path.replace('.pth', '_best.pth')
+        best_model_path = construct_checkpoint_path(args) + '_best.pth'
 
         torch.save({'encoder': encoder_state_dict, 'classifier': projector_state_dict}, best_model_path)
 else:
@@ -88,13 +81,6 @@ else:
     # Saving CKPT
     if args.save:   
         os.makedirs(args.modelpath, exist_ok=True) 
-        last_model_path = os.path.join(args.modelpath, args.loss + '_pretrain_' + '_epochs' + str(args.epochs) + '_lr' + str(args.lr) + '_trial1.pth')
-        if os.path.isfile(last_model_path):
-            i = 1
-            while os.path.isfile(last_model_path):
-                i += 1
-                last_model_path = last_model_path[:-5] + str(i) + '.pth'
-
-        last_model_path = last_model_path.replace('.pth', '_last.pth')
+        last_model_path = construct_checkpoint_path(args) + '_last.pth'
 
         torch.save(last_state_dict, last_model_path)
