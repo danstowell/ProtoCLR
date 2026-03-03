@@ -2,6 +2,7 @@ from torch.utils.data import TensorDataset, DataLoader
 import torch.nn.functional as F
 from tqdm import tqdm
 import torch
+from utils import normalise
 
 def sample_episode(features, labels, K):
 
@@ -39,10 +40,10 @@ def sample_episode(features, labels, K):
     
     return support_set, support_labels, query_set, query_labels
 
-def nearest_prototype(support_set, support_labels, query_set, query_labels):
+def nearest_prototype(support_set, support_labels, query_set, query_labels, projmode):
 
-    support_set = F.normalize(support_set, dim=1)
-    query_set = F.normalize(query_set, dim=1)
+    support_set = normalise(support_set, projmode)
+    query_set   = normalise(query_set,   projmode)
 
     support_mean = support_set.mean(dim=0)
     support_set -= support_mean
@@ -92,7 +93,7 @@ def fewshot_test(encoder, loader, transform, args, shot=1):
 
     for i in range(args.nruns):
         support_set, support_labels, query_set, query_labels = sample_episode(features, labels, shot)
-        accuracy = nearest_prototype(support_set, support_labels, query_set, query_labels)
+        accuracy = nearest_prototype(support_set, support_labels, query_set, query_labels, args.projmode)
         accs.append(accuracy)
 
     accs = torch.tensor(accs)
@@ -137,7 +138,7 @@ def fewshot_val(encoder, dataset, transform, args, shot=1):
 
     for i in range(args.nruns):
         support_set, support_labels, query_set, query_labels = sample_episode(features, labels, shot)
-        accuracy = nearest_prototype(support_set, support_labels, query_set, query_labels)
+        accuracy = nearest_prototype(support_set, support_labels, query_set, query_labels, args.projmode)
         accs.append(accuracy)
 
     accs = torch.tensor(accs)

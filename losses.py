@@ -1,16 +1,19 @@
 import torch
 from torch import nn
 from torch.nn import functional as F
+from utils import normalise
 
 class SupConLoss(nn.Module): # adapted from : https://github.com/HobbitLong/SupContrast/blob/master/losses.py
     """ It takes 2 features and labels, if labels is None it degenrates to to SimCLR """
-    def __init__(self, tau=1.0):
+    def __init__(self, tau=1.0, projmode=''):
         super().__init__()
         self.tau = tau
+        self.projmode = projmode
 
     def forward(self, z1, z2, labels=None):
 
-        z1, z2 = F.normalize(z1), F.normalize(z2)
+        z1 = normalise(z1, self.projmode)
+        z2 = normalise(z2, self.projmode)
         features = torch.cat([z1.unsqueeze(1), z2.unsqueeze(1)], dim=1)
         batch_size = features.shape[0]
 
@@ -43,9 +46,10 @@ class SupConLoss(nn.Module): # adapted from : https://github.com/HobbitLong/SupC
         return loss
 
 class ProtoCLRLoss(nn.Module):
-    def __init__(self, tau):
+    def __init__(self, tau, projmode):
         super().__init__()
         self.tau = tau
+        self.projmode = projmode
 
     def forward(self, z1, z2, y):
 
@@ -53,8 +57,8 @@ class ProtoCLRLoss(nn.Module):
 
         unique_ys = torch.unique(y)
 
-        z1 = F.normalize(z1)
-        z2 = F.normalize(z2)
+        z1 = normalise(z1, self.projmode)
+        z2 = normalise(z2, self.projmode)
 
         z = torch.cat([z1, z2], dim=0)
 

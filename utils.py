@@ -30,7 +30,20 @@ class Projector(nn.Module):
 
     def forward(self, features):
         return self.mlp(features)
-    
+
+def normalise(feat, projmode):
+    "Applies L2 or L2p normalisation to a batch of features. (NOT mean-std normalisation!)"
+    if projmode=="sphere":
+        return F.normalize(feat)
+    elif projmode=='torusN':
+        (batchsize, ndims) = feat.shape
+        circlesview = feat.view((batchsize, ndims//2, 2))
+        circlesview = F.normalize(circlesview, dim=2)
+        feat = circlesview.view((batchsize, ndims))
+        return feat
+    else:
+        raise ValueError(f"Unknown projmode: {projmode}")
+
 model_dim = {
     'cvt': 384,
 }

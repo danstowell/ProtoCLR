@@ -37,7 +37,7 @@ parser.add_argument("--tstripe", type=int, default=5) #tstripe
 # Loss
 parser.add_argument("--loss", type=str, default='protoclr') #loss to use for training ['simclr', 'supcon', 'protoclr', 'ce']
 parser.add_argument("--tau", type=float, default=0.1) #temperature for cosine sim
-parser.add_argument("--projmode", type=str, default='sphere') # normalisation-inducde topology to use ['sphere']
+parser.add_argument("--projmode", type=str, default='torusN') # normalisation-inducde topology to use ['sphere', 'torusN']
 parser.add_argument("--koleo", type=float, default=0.) #koleo regularisation strength
 
 # Training

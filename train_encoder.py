@@ -44,9 +44,9 @@ model_name = 'cvt'
 
 # Loss
 if args.loss in ['simclr', 'supcon']:
-    loss_fn = SupConLoss(tau=args.tau)
+    loss_fn = SupConLoss(tau=args.tau, projmode=args.projmode)
 elif args.loss == 'protoclr':
-    loss_fn = ProtoCLRLoss(tau=args.tau)
+    loss_fn = ProtoCLRLoss(tau=args.tau, projmode=args.projmode)
 elif args.loss == 'ce':
     loss_fn = nn.CrossEntropyLoss()
 
